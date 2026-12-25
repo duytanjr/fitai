@@ -12,6 +12,7 @@ import { AdminDocumentsTab } from "@/components/admin/AdminDocumentsTab";
 import { AdminFoodsTab } from "@/components/admin/AdminFoodsTab";
 import { AdminOverviewTab } from "@/components/admin/AdminOverviewTab";
 import { AdminUsersTab } from "@/components/admin/AdminUsersTab";
+import { conversationsApi } from "@/lib/conversations";
 
 type Tab = "overview" | "users" | "foods" | "documents" | "conversations";
 
@@ -31,6 +32,9 @@ export function AdminView() {
   const hydrated = useAuthStore((s) => s.hydrated);
   const [allowed, setAllowed] = useState(false);
   const [tab, setTab] = useState<Tab>("overview");
+  // Tab "Hội thoại" chỉ hiện khi server báo ADMIN_CONVERSATION_VIEWER_ENABLED=true; chưa biết / lỗi → ẩn
+  const [viewerEnabled, setViewerEnabled] = useState(false);
+  const visibleTabs = TABS.filter((t) => t.key !== "conversations" || viewerEnabled);
 
   const toLogin = useCallback(() => {
     useAuthStore.getState().logout();
@@ -64,6 +68,23 @@ export function AdminView() {
     };
   }, [hydrated, isAuthenticated, router, toLogin, toHome]);
 
+  useEffect(() => {
+    if (!allowed) return;
+    let cancelled = false;
+    conversationsApi
+      .status()
+      .then((s) => !cancelled && setViewerEnabled(s.enabled))
+      .catch(() => !cancelled && setViewerEnabled(false));
+    return () => {
+      cancelled = true;
+    };
+  }, [allowed]);
+
+  // Tính năng tắt mà đang đứng ở tab Hội thoại → quay về Tổng quan
+  useEffect(() => {
+    if (tab === "conversations" && !viewerEnabled) setTab("overview");
+  }, [tab, viewerEnabled]);
+
   if (!allowed) {
     return <p className="p-8 text-sm text-gray-400">Đang kiểm tra quyền…</p>;
   }
@@ -75,7 +96,7 @@ export function AdminView() {
       <PageContainer className="space-y-4 py-6">
         <h1 className="text-2xl font-bold text-ink">Quản trị</h1>
         <nav className="flex gap-1 overflow-x-auto border-b border-gray-200" role="tablist" aria-label="Mục quản trị">
-          {TABS.map((t) => (
+          {visibleTabs.map((t) => (
             <button
               key={t.key}
               role="tab"
@@ -100,7 +121,7 @@ export function AdminView() {
           <AdminFoodsTab onUnauthorized={toLogin} onForbidden={toHome} />
         ) : tab === "documents" ? (
           <AdminDocumentsTab onUnauthorized={toLogin} onForbidden={toHome} />
-        ) : tab === "conversations" ? (
+        ) : tab === "conversations" && viewerEnabled ? (
           <AdminConversationsTab onUnauthorized={toLogin} onForbidden={toHome} />
         ) : (
           <p className="rounded-xl bg-white p-6 text-sm text-gray-500 shadow-sm ring-1 ring-gray-100">
