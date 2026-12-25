@@ -199,21 +199,21 @@ WHO (Tổ chức Y tế Thế giới), RM (repetition maximum, mức tạ nâng 
 | 4 | `pull_up` | Pull-up / Chin-up (Kéo xà đơn) | `pullup_bar` | [`191/pull-ups/`](https://www.acefitness.org/resources/everyone/exercise-library/191/pull-ups/) | Compendium `02022` (3.8 METs) |
 | 5 | `chair_squat` | Chair Squat (Đứng lên ngồi xuống ghế) | `bodyweight` | [ACE Library](https://www.acefitness.org/resources/everyone/exercise-library/) | Compendium `02340` (2.8 METs); NHS *Sit-to-stand* |
 | 6 | `bw_squat` | Bodyweight Squat | `bodyweight` | [`135/bodyweight-squat/`](https://www.acefitness.org/resources/everyone/exercise-library/135/bodyweight-squat/) | Compendium `02056` (3.0 METs); NHS *Mini-squats* |
-| 7 | `lunge` | Lunge (Chùng chân) | `bodyweight` | [`8/forward-lunge/`](https://www.acefitness.org/resources/everyone/exercise-library/8/forward-lunge/) | Compendium `02022` (3.8 METs) |
+| 7 | `lunge` | Lunge (Chùng chân) | `bodyweight` | [`94/forward-lunge/`](https://www.acefitness.org/resources/everyone/exercise-library/94/forward-lunge/) | Compendium `02022` (3.8 METs) |
 | 8 | `bench_dip` | Chair / Bench Dip (Đẩy tay sau với ghế) | `bodyweight` | [ACE Library](https://www.acefitness.org/resources/everyone/exercise-library/) | Compendium `02056` (3.0 METs) |
 | 9 | `dip` | Parallel Bar Dip (Đẩy xà kép) | `pullup_bar` | [ACE Library](https://www.acefitness.org/resources/everyone/exercise-library/) | Compendium `02022` (3.8 METs) |
 | 10 | `plank` | Plank (Giữ tấm ván) | `mat` | [`32/front-plank/`](https://www.acefitness.org/resources/everyone/exercise-library/32/front-plank/) | Compendium `02024` (2.8 METs) |
 | 11 | `bird_dog` | Bird-Dog (Duỗi tay chân chéo) | `mat` | [`14/bird-dog/`](https://www.acefitness.org/resources/everyone/exercise-library/14/bird-dog/) | Compendium `02030` (3.5 METs) |
-| 12 | `dead_bug` | Dead Bug (Nằm ngửa hạ tay chân chéo) | `mat` | [`supine-dead-bug/`](https://www.acefitness.org/resources/everyone/exercise-library/supine-dead-bug/) | Compendium `02024` (2.8 METs) |
+| 12 | `dead_bug` | Dead Bug (Nằm ngửa hạ tay chân chéo) | `mat` | [`147/supine-dead-bug/`](https://www.acefitness.org/resources/everyone/exercise-library/147/supine-dead-bug/) | Compendium `02024` (2.8 METs) |
 | 13 | `glute_bridge` | Glute Bridge (Nâng hông trên thảm) | `mat` | [`49/glute-bridge/`](https://www.acefitness.org/resources/everyone/exercise-library/49/glute-bridge/) | Compendium `02030` (3.5 METs) |
 | 14 | `calf_raise` | Standing Calf Raise (Nhón bắp chân) | `bodyweight` | [`73/standing-calf-raises-wall/`](https://www.acefitness.org/resources/everyone/exercise-library/73/standing-calf-raises-wall/) | Compendium `02056` (3.0 METs); NHS *Calf raises* |
-| 15 | `barbell_bench_press` | Barbell Bench Press (Đẩy ngực tạ đòn) | `gym_full` | [`19/chest-press/`](https://www.acefitness.org/resources/everyone/exercise-library/19/chest-press/) | Compendium `02050` (6.0 METs); ACSM 2026 |
+| 15 | `barbell_bench_press` | Barbell Bench Press (Đẩy ngực tạ đòn) | `gym_full` | [`5/chest-press/`](https://www.acefitness.org/resources/everyone/exercise-library/5/chest-press/) | Compendium `02050` (6.0 METs); ACSM 2026 |
 | 16 | `db_floor_press` | Dumbbell Floor Press | `dumbbells` | [ACE Library](https://www.acefitness.org/resources/everyone/exercise-library/) | Compendium `02054` (3.5 METs); ACSM 2026 |
 | 17 | `bench_db_press` | Dumbbell Bench Press | `bench` | [`19/chest-press/`](https://www.acefitness.org/resources/everyone/exercise-library/19/chest-press/) | Compendium `02054` (3.5 METs); ACSM 2026 |
 | 18 | `deadlift` | Barbell Deadlift (Nâng tạ đòn) | `gym_full` | [`6/deadlift/`](https://www.acefitness.org/resources/everyone/exercise-library/6/deadlift/) | Compendium `02052` (5.0 METs) |
 | 19 | `db_rdl` | Dumbbell Romanian Deadlift | `dumbbells` | [ACE Library](https://www.acefitness.org/resources/everyone/exercise-library/) | Compendium `02052` (5.0 METs) |
 | 20 | `lat_pulldown` | Lat Pulldown (Kéo cáp lưng rộng) | `gym_full` | [`158/seated-lat-pulldown/`](https://www.acefitness.org/resources/everyone/exercise-library/158/seated-lat-pulldown/) | Compendium `02054` (3.5 METs); ACSM 2026 |
-| 21 | `db_row_supported` | One-Arm Dumbbell Row | `dumbbells` | [`12/bent-over-row/`](https://www.acefitness.org/resources/everyone/exercise-library/12/bent-over-row/) | Compendium `02054` (3.5 METs) |
+| 21 | `db_row_supported` | One-Arm Dumbbell Row | `dumbbells` | [`126/single-arm-row/`](https://www.acefitness.org/resources/everyone/exercise-library/126/single-arm-row/) | Compendium `02054` (3.5 METs) |
 | 22 | `db_curl` | Dumbbell Curl (Cuốn tạ bắp tay trước) | `dumbbells` | [`70/bicep-curl/`](https://www.acefitness.org/resources/everyone/exercise-library/70/bicep-curl/) | Compendium `02054` (3.5 METs); NHS *Biceps curls* |
 | 23 | `overhead_triceps_ext` | Overhead Triceps Extension | `dumbbells` | [`74/triceps-extension/`](https://www.acefitness.org/resources/everyone/exercise-library/74/triceps-extension/) | Compendium `02054` (3.5 METs) |
 | 24 | `goblet_squat` | Goblet Squat (Squat ôm tạ) | `dumbbells` | [`362/goblet-squat/`](https://www.acefitness.org/resources/everyone/exercise-library/362/goblet-squat/) | Compendium `02052` (5.0 METs) |
@@ -226,7 +226,7 @@ WHO (Tổ chức Y tế Thế giới), RM (repetition maximum, mức tạ nâng 
 | 31 | `march_in_place` | Cardio đi bộ tại chỗ / Step Touch không nhảy | `bodyweight` | [ACE Library](https://www.acefitness.org/resources/everyone/exercise-library/) | Compendium `17150` (2.3 METs); NHS *Hip marching* |
 | 32 | `jump_squat` | Jump Squat (Bật nhảy Squat) | `bodyweight` | [`116/squat-jumps/`](https://www.acefitness.org/resources/everyone/exercise-library/116/squat-jumps/) | Compendium `02214` (11.0 METs → `impact=high`) |
 | 33 | `burpee` | Burpee (Bật nhảy toàn thân) | `bodyweight` | [ACE Library](https://www.acefitness.org/resources/everyone/exercise-library/) | Compendium `02214` (11.0 METs → `impact=high`) |
-| 34 | `cat_cow` | Cat-Cow & Thở chậm giãn cột sống | `mat` | [`cat-cow/`](https://www.acefitness.org/resources/everyone/exercise-library/cat-cow/) | Compendium `02150` (2.3 METs) |
+| 34 | `cat_cow` | Cat-Cow & Thở chậm giãn cột sống | `mat` | [`15/cat-cow/`](https://www.acefitness.org/resources/everyone/exercise-library/15/cat-cow/) | Compendium `02150` (2.3 METs) |
 
 - **Ghi chú kỹ thuật về đơn giản hóa trong code:**
   - Nhãn `primary_muscles` và `secondary_muscles` được nhóm rút gọn cho bản đồ cơ 2D trên giao diện (ví dụ Squat đưa cả `quads` và `glutes` vào `primary_muscles`; `dip` gộp biến thể ngực và tay sau).
