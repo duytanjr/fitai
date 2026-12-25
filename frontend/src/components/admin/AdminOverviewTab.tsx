@@ -14,6 +14,7 @@ import {
   type StatsDays,
   type TopItem,
 } from "@/lib/adminStats";
+import { conversationsApi, type ConversationStats } from "@/lib/conversations";
 
 interface Props {
   onUnauthorized: () => void;
@@ -84,7 +85,11 @@ export function AdminOverviewTab({ onUnauthorized, onForbidden }: Props) {
   const [data, setData] = useState<OverviewStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  // Thống kê hội thoại lấy từ cùng endpoint tab "Hội thoại" (chỉ số tổng hợp, không nội dung)
+  const [chat, setChat] = useState<ConversationStats | null>(null);
+  const [chatError, setChatError] = useState("");
   const seq = useRef(0);
+  const chatSeq = useRef(0);
 
   const fail = useCallback((err: any): boolean => {
     if (err?.status === 401) {
@@ -110,6 +115,19 @@ export function AdminOverviewTab({ onUnauthorized, onForbidden }: Props) {
         setError("Không tải được thống kê tổng quan.");
       })
       .finally(() => mine === seq.current && setLoading(false));
+  }, [days, fail]);
+
+  useEffect(() => {
+    const mine = ++chatSeq.current;
+    setChatError("");
+    conversationsApi
+      .stats(days)
+      .then((res) => mine === chatSeq.current && setChat(res))
+      .catch((err) => {
+        if (mine !== chatSeq.current || fail(err)) return;
+        setChat(null);
+        setChatError("Không tải được thống kê trò chuyện.");
+      });
   }, [days, fail]);
 
   const u = data?.users;
@@ -189,6 +207,23 @@ export function AdminOverviewTab({ onUnauthorized, onForbidden }: Props) {
               <Stat label="Số người ghi nhật ký" value={n.users_logging} />
             </div>
             <TopTable title="Thực phẩm hay ghi (danh mục thực phẩm)" items={n.top_foods} />
+          </Group>
+
+          <Group title="Trò chuyện với AI">
+            {chatError && <p className="text-sm text-red-700">{chatError}</p>}
+            {!chat && !chatError && <p className="text-sm text-gray-400">Đang tải…</p>}
+            {chat && (
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+                <Stat label="Số phiên" value={chat.sessions} />
+                <Stat label="Số tin nhắn" value={chat.messages} />
+                <Stat label="Người dùng khác nhau" value={chat.distinct_users} />
+                <Stat label="Tin trợ lý có nguồn"
+                      value={chat.assistant_with_sources_pct === null ? null : `${formatNumber(chat.assistant_with_sources_pct)}%`}
+                      note={`trên ${formatNumber(chat.assistant_messages, 0)} tin trợ lý`} />
+                <Stat label="TB tin nhắn / phiên" value={chat.avg_messages_per_session} />
+              </div>
+            )}
+            <p className="text-xs text-gray-500">Cùng số liệu với tab Hội thoại; chỉ số tổng hợp, không có nội dung hội thoại.</p>
           </Group>
 
           <Group title="Hệ thống">
