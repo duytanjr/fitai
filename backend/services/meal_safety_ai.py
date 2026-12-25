@@ -6,7 +6,8 @@ Pad Thái, Bánh bông lan, Chả giò...) khi người dùng tự khai báo d�
 
 Luôn chạy an toàn: có cache theo bộ (dị ứng, bệnh lý, danh sách món), timeout ngắn và tự fallback
 về kết quả rule-based nếu thiếu API key hoặc nhà cung cấp AI tạm thời lỗi. Chỉ cache câu trả lời
-hợp lệ; lỗi, timeout, hết hạn mức hay JSON hỏng không được cache để lần sau gọi lại.
+hợp lệ; lỗi, timeout, hết hạn mức, JSON hỏng hay món nghi ngờ không khớp tên món nào không được
+cache để lần sau gọi lại.
 """
 from __future__ import annotations
 
@@ -122,6 +123,51 @@ def _extract_json_object(raw: str) -> dict[str, Any]:
         return {}
 
 
+_TRAILING_PAREN = re.compile(r"\s*\([^()]*\)\s*$")
+
+
+def _normalize_food_name(name: str) -> str:
+    """Bỏ phần trong ngoặc cuối tên (vd. "(1 tô ≈ 500 g)"), gộp khoảng trắng, không phân biệt hoa thường."""
+    text = _TRAILING_PAREN.sub("", name.strip())
+    return " ".join(text.split()).casefold()
+
+
+def _resolve_food_name(food: str, allowed_foods: set[str]) -> str | None:
+    """Trả về tên GỐC trong `allowed_foods` ứng với tên AI trả về, hoặc None nếu không khớp.
+
+    AI đôi khi rút gọn tên (bỏ phần khẩu phần trong ngoặc); khi đó so lại sau khi chuẩn hoá.
+    """
+    if food in allowed_foods:
+        return food
+    key = _normalize_food_name(food)
+    if not key:
+        return None
+    for original in sorted(allowed_foods):
+        if _normalize_food_name(original) == key:
+            return original
+    return None
+
+
+def _suspects_all_dropped(
+    payload: dict[str, Any],
+    warnings: list[dict],
+    *,
+    declared_set: set[str],
+    has_dietary: bool,
+) -> bool:
+    """AI có nêu món nghi ngờ (ở phần được xét) nhưng sau bước lọc không còn cảnh báo tương ứng."""
+    ids = {w["id"] for w in warnings}
+    if has_dietary and payload.get("allergen_suspects") and "ai_allergy_suspect" not in ids:
+        return True
+    if (
+        declared_set & _RELEVANT_HABIT_CONDITIONS
+        and payload.get("habit_suspects")
+        and "ai_habit_suspect" not in ids
+    ):
+        return True
+    return False
+
+
 def _build_ai_warnings_from_payload(
     payload: dict[str, Any],
     *,
@@ -139,9 +185,9 @@ def _build_ai_warnings_from_payload(
             for entry in suspects_raw:
                 if not isinstance(entry, dict):
                     continue
-                food = str(entry.get("food") or "").strip()
+                food = _resolve_food_name(str(entry.get("food") or "").strip(), allowed_foods)
                 reason = str(entry.get("reason") or "").strip().rstrip(".")
-                if not food or food not in allowed_foods or food in seen:
+                if not food or food in seen:
                     continue
                 seen.add(food)
                 matched_items.append(f"{food} ({reason})" if reason else food)
@@ -170,10 +216,10 @@ def _build_ai_warnings_from_payload(
             for entry in habits_raw:
                 if not isinstance(entry, dict):
                     continue
-                food = str(entry.get("food") or "").strip()
+                food = _resolve_food_name(str(entry.get("food") or "").strip(), allowed_foods)
                 code = str(entry.get("code") or "").strip()
                 reason = str(entry.get("reason") or "").strip().rstrip(".")
-                if not food or food not in allowed_foods or food in seen_h:
+                if not food or food in seen_h:
                     continue
                 if code in _ALLOWED_HABIT_CODES and code in declared_set:
                     if code not in hit_codes:
@@ -246,6 +292,11 @@ async def analyze_hidden_meal_risks(
             declared_set=declared_set,
             has_dietary=bool(dietary_clean),
         )
+        if _suspects_all_dropped(
+            payload, warnings, declared_set=declared_set, has_dietary=bool(dietary_clean)
+        ):
+            # AI nêu món nghi ngờ nhưng tên không khớp món nào: không cache kết quả rỗng giả.
+            raise _InvalidAIResponse("AI suspects did not match any logged food")
     except Exception as exc:
         # Không lưu cache để lần sau thử lại. Log chỉ có tên lớp lỗi và loại lỗi,
         # không có tên món, điều kiêng hay bệnh lý.

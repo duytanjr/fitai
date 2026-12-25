@@ -145,3 +145,72 @@ async def test_error_log_is_warning_without_health_data(fake_llm, monkeypatch, c
     assert "error=" in text
     for secret in [*FOODS, DIETARY, "hải sản", "hypertension", "Lẩu", "tôm"]:
         assert secret not in text
+
+
+# ── Tên món bị AI rút gọn (bỏ phần khẩu phần trong ngoặc) ────────────────────
+HU_TIEU = "Hủ tiếu Nam Vang (1 tô ≈ 500 g)"
+COM_GA = "Cơm gà (1 đĩa ≈ 400 g)"
+
+
+async def _run_hu_tieu():
+    return await meal_safety_ai.analyze_hidden_meal_risks(
+        "Dị ứng hải sản (tôm, cua, mực)", [], [COM_GA, HU_TIEU]
+    )
+
+
+@pytest.mark.parametrize("ai_name", [
+    "Hủ tiếu Nam Vang",            # bỏ ngoặc
+    "hủ tiếu   nam vang ",          # khác hoa thường, thừa khoảng trắng
+    "Hủ tiếu Nam Vang (1 tô)",     # ngoặc cuối khác
+])
+async def test_shortened_food_name_still_warns_with_original_name(fake_llm, ai_name):
+    reply = (
+        '{"allergen_suspects": [{"food": "%s", "reason": "thường có tôm"}], "habit_suspects": []}' % ai_name
+    )
+    fake_llm([reply])
+    out = await _run_hu_tieu()
+    assert [w["id"] for w in out] == ["ai_allergy_suspect"]
+    assert HU_TIEU in out[0]["message"]           # hiển thị tên GỐC trong DB
+    assert len(meal_safety_ai._RISK_CACHE) == 1
+
+
+async def test_unrelated_food_name_is_dropped_and_not_cached(fake_llm):
+    unrelated = (
+        '{"allergen_suspects": [{"food": "Lẩu Thái", "reason": "thường có tôm"}], "habit_suspects": []}'
+    )
+    llm = fake_llm([unrelated, VALID_EMPTY])
+    assert await _run_hu_tieu() == []
+    assert len(meal_safety_ai._RISK_CACHE) == 0   # nghi ngờ bị lọc hết → không cache
+    assert await _run_hu_tieu() == []
+    assert llm.calls == 2                          # lần sau gọi lại AI
+    assert len(meal_safety_ai._RISK_CACHE) == 1   # rỗng thật thì cache
+
+
+async def test_dropped_suspect_logged_as_parse_without_health_data(fake_llm, caplog):
+    fake_llm(['{"allergen_suspects": [{"food": "Món khác", "reason": "tôm"}], "habit_suspects": []}'])
+    with caplog.at_level(logging.WARNING, logger=meal_safety_ai.logger.name):
+        await _run_hu_tieu()
+    text = " ".join(r.getMessage() for r in caplog.records if r.name == meal_safety_ai.logger.name)
+    assert "kind=parse" in text
+    for secret in ["Hủ tiếu", "Cơm gà", "hải sản", "tôm", "Món khác"]:
+        assert secret not in text
+
+
+async def test_true_empty_answer_for_hu_tieu_is_cached(fake_llm):
+    llm = fake_llm([VALID_EMPTY, RuntimeError("không được gọi lần hai")])
+    assert await _run_hu_tieu() == []
+    assert await _run_hu_tieu() == []
+    assert llm.calls == 1
+    assert len(meal_safety_ai._RISK_CACHE) == 1
+
+
+async def test_habit_suspects_ignored_without_relevant_condition_still_cached(fake_llm):
+    """Không khai báo bệnh lý liên quan: habit_suspects bị bỏ qua hợp lệ, không coi là phản hồi hỏng."""
+    reply = (
+        '{"allergen_suspects": [], "habit_suspects": '
+        '[{"food": "%s", "code": "hypertension", "reason": "nước lèo mặn"}]}' % HU_TIEU
+    )
+    llm = fake_llm([reply, RuntimeError("không được gọi lần hai")])
+    assert await _run_hu_tieu() == []
+    assert await _run_hu_tieu() == []
+    assert llm.calls == 1
